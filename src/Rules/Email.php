@@ -8,19 +8,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class Email implements ValidationRule
 {
-    /**
-     * Run the validation rule.
-     *
-     * @param string $attribute
-     * @param mixed $value
-     * @param Closure $fail
-     * @return void
-     */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $sanitized = Sanitize::email($value);
+        $sanitized = Sanitize::email(is_string($value) ? $value : null);
 
-        if(!$sanitized) {
+        if (! $sanitized) {
             $fail('Please enter a valid email address.');
         }
     }

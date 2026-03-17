@@ -8,17 +8,9 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class Phone implements ValidationRule
 {
-    /**
-     * Run the validation rule.
-     *
-     * @param string $attribute
-     * @param mixed $value
-     * @param Closure $fail
-     * @return void
-     */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if(!Sanitize::phone($value)) {
+        if (! Sanitize::phone(is_string($value) ? $value : null)) {
             $fail('Please enter a valid phone number.');
         }
     }

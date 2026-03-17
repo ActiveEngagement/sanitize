@@ -4,34 +4,24 @@ namespace Actengage\Sanitize\Casts;
 
 use Actengage\Sanitize\Facades\Sanitize;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+use Illuminate\Database\Eloquent\Model;
 
+/** @implements CastsAttributes<string|null, string|null> */
 class Email implements CastsAttributes
 {
     /**
-     * Cast the given value.
-     *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
-     * @param  string  $key
-     * @param  mixed  $value
-     * @param  array  $attributes
-     * @return array
+     * @param  array<string, mixed>  $attributes
      */
-    public function get($model, $key, $value, $attributes)
+    public function get(Model $model, string $key, mixed $value, array $attributes): ?string
     {
-        return Sanitize::email($value);
+        return Sanitize::email(is_string($value) ? $value : null);
     }
 
     /**
-     * Prepare the given value for storage.
-     *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
-     * @param  string  $key
-     * @param  array  $value
-     * @param  array  $attributes
-     * @return string
+     * @param  array<string, mixed>  $attributes
      */
-    public function set($model, $key, $value, $attributes)
+    public function set(Model $model, string $key, mixed $value, array $attributes): ?string
     {
-        return Sanitize::email($value);
+        return Sanitize::email(is_string($value) ? $value : null);
     }
 }
