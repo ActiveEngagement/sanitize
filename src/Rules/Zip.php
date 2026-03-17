@@ -8,19 +8,11 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class Zip implements ValidationRule
 {
-    /**
-     * Run the validation rule.
-     *
-     * @param string $attribute
-     * @param mixed $value
-     * @param Closure $fail
-     * @return void
-     */
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        $sanitized = Sanitize::zip($value);
+        $sanitized = Sanitize::zip(is_string($value) ? $value : null);
 
-        if(!$sanitized) {
+        if (! $sanitized) {
             $fail('Please enter a valid zip code.');
         }
     }

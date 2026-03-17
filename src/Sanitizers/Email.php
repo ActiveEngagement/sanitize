@@ -6,62 +6,35 @@ use Actengage\Sanitize\Contracts\Sanitizer;
 
 class Email implements Sanitizer
 {
-    /**
-     * Sanitize an email address.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    public function __invoke($value): ?string
+    public function __invoke(?string $value): ?string
     {
+        if ($value === null) {
+            return null;
+        }
+
         $value = $this->removeWhitespace($value);
         $value = $this->toLowerCase($value);
         $value = $this->removePeriodsFromGmail($value);
-        $value = $this->checkSyntax($value);
 
-        return $value;
+        return $this->checkSyntax($value);
     }
 
-    /**
-     * Remove the whitespace from the email.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    protected function removeWhitespace(?string $value): ?string
+    protected function removeWhitespace(string $value): string
     {
-        return preg_replace('/\s/', '', $value);
+        return (string) preg_replace('/\s/', '', $value);
     }
 
-    /**
-     * Make the email lowercase.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    protected function toLowerCase(?string $value): ?string
+    protected function toLowerCase(string $value): string
     {
         return strtolower($value);
     }
 
-    /**
-     * Remove periods from Gmail addresses.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    protected function removePeriodsFromGmail(?string $value): ?string
+    protected function removePeriodsFromGmail(string $value): string
     {
-        return preg_replace('/\.(?=.*?@gmail\.com)/', '', $value);
+        return (string) preg_replace('/\.(?=.*?@gmail\.com)/', '', $value);
     }
 
-    /**
-     * Check for valid syntax.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
-    protected function checkSyntax(?string $value): ?string
+    protected function checkSyntax(string $value): ?string
     {
         return filter_var($value, FILTER_VALIDATE_EMAIL) ? $value : null;
     }

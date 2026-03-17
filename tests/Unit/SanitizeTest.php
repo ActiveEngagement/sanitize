@@ -1,81 +1,68 @@
 <?php
 
-namespace Tests\Unit\Sanitizers;
-
 use Actengage\Sanitize\Facades\Sanitize;
-use Tests\TestCase;
 use Tests\User;
 
-class SanitizeTest extends TestCase
-{
-    public function test_sanitizing_inputs()
-    {
-        $request = Sanitize::request(request()->merge([
-            'name' => 'Foo Bar',
-            'email' => ' TEST @test.com ',
-            'phone' => '1-800-567-1234',
-            'zip' => ' 80863 ',
-        ]));
+it('sanitizes request inputs', function (): void {
+    $request = Sanitize::request(request()->merge([
+        'name' => 'Foo Bar',
+        'email' => ' TEST @test.com ',
+        'phone' => '1-800-567-1234',
+        'zip' => ' 80863 ',
+    ]));
 
-        $this->assertEquals('Foo Bar', $request->name);
-        $this->assertEquals('test@test.com', $request->email);
-        $this->assertEquals('8005671234', $request->phone);
-        $this->assertEquals('80863', $request->zip);
-    }
+    expect($request->name)->toBe('Foo Bar')
+        ->and($request->email)->toBe('test@test.com')
+        ->and($request->phone)->toBe('8005671234')
+        ->and($request->zip)->toBe('80863');
+});
 
-    public function test_sanitizing_email()
-    {
-        $this->assertEquals('test@test.com', Sanitize::email(' TEST @test.com '));
-        $this->assertEquals('testtest@gmail.com', Sanitize::email('test.test@gmail.com'));
-        $this->assertEquals(null, Sanitize::email('test'));
-        $this->assertEquals(null, Sanitize::email(' '));
-        $this->assertEquals(null, Sanitize::email(null));
-    }
+it('sanitizes email', function (): void {
+    expect(Sanitize::email(' TEST @test.com '))->toBe('test@test.com')
+        ->and(Sanitize::email('test.test@gmail.com'))->toBe('testtest@gmail.com')
+        ->and(Sanitize::email('test'))->toBeNull()
+        ->and(Sanitize::email(' '))->toBeNull()
+        ->and(Sanitize::email(null))->toBeNull();
+});
 
-    public function test_sanitizing_phone()
-    {
-        $this->assertEquals('8881231234', Sanitize::phone('(888) 123-1234'));
-        $this->assertEquals('8005671234', Sanitize::phone('0-800-567-1234'));
-        $this->assertEquals('8005671234', Sanitize::phone('1-800-567-1234 x1234'));
-        $this->assertNull(Sanitize::phone('567123'));
-        $this->assertNull(Sanitize::phone('8005551212'));
-        $this->assertNull(Sanitize::phone('800-555-1212'));
-    }
-    
-    public function test_sanitizing_zip()
-    {
-        $this->assertEquals('02801', Sanitize::zip('2801'));
-        $this->assertEquals('22801', Sanitize::zip('22801'));
-        $this->assertEquals('22801-1234', Sanitize::zip('228011234'));
-        $this->assertEquals('22801-1234', Sanitize::zip('22801-1234'));
-        $this->assertNull(Sanitize::zip('00000'));
-        $this->assertNull(Sanitize::zip('228011'));
-        $this->assertNull(Sanitize::zip('22801-12345'));
-        $this->assertNull(Sanitize::zip('22801-0000'));
-    }
+it('sanitizes phone', function (): void {
+    expect(Sanitize::phone('(888) 123-1234'))->toBe('8881231234')
+        ->and(Sanitize::phone('0-800-567-1234'))->toBe('8005671234')
+        ->and(Sanitize::phone('1-800-567-1234 x1234'))->toBe('8005671234')
+        ->and(Sanitize::phone('567123'))->toBeNull()
+        ->and(Sanitize::phone('8005551212'))->toBeNull()
+        ->and(Sanitize::phone('800-555-1212'))->toBeNull()
+        ->and(Sanitize::phone(null))->toBeNull();
+});
 
-    public function test_sanitizing_cast_attributes()
-    {
-        $user = User::make([
-            'name' => 'Foo Bar',
-            'email' => ' TEST @test.com ',
-            'phone' => '1-800-567-1234',
-            'zip' => ' 80863 ',
-        ]);
+it('sanitizes zip', function (): void {
+    expect(Sanitize::zip('2801'))->toBe('02801')
+        ->and(Sanitize::zip('22801'))->toBe('22801')
+        ->and(Sanitize::zip('228011234'))->toBe('22801-1234')
+        ->and(Sanitize::zip('22801-1234'))->toBe('22801-1234')
+        ->and(Sanitize::zip('00000'))->toBeNull()
+        ->and(Sanitize::zip('228011'))->toBeNull()
+        ->and(Sanitize::zip('22801-12345'))->toBeNull()
+        ->and(Sanitize::zip('22801-0000'))->toBeNull();
+});
 
-        $this->assertEquals('Foo Bar', $user->name);
-        $this->assertEquals('test@test.com', $user->email);
-        $this->assertEquals('8005671234', $user->phone);
-        $this->assertEquals('80863', $user->zip);
-    }
+it('sanitizes cast attributes', function (): void {
+    $user = User::make([
+        'name' => 'Foo Bar',
+        'email' => ' TEST @test.com ',
+        'phone' => '1-800-567-1234',
+        'zip' => ' 80863 ',
+    ]);
 
-    public function test_custom_sanitizer_macro()
-    {
-        Sanitize::macro('number', function(?string $value) {
-            return is_numeric($value) ? $value : null;
-        });
+    expect($user->name)->toBe('Foo Bar')
+        ->and($user->email)->toBe('test@test.com')
+        ->and($user->phone)->toBe('8005671234')
+        ->and($user->zip)->toBe('80863');
+});
 
-        $this->assertEquals('123', Sanitize::number('123'));
-        $this->assertEquals(null, Sanitize::number('test'));
-    }
-}
+it('supports custom sanitizer macros', function (): void {
+    Sanitize::macro('number', fn (?string $value) => is_numeric($value) ? $value : null);
+
+    expect(Sanitize::number('123'))->toBe('123')
+        ->and(Sanitize::number('test'))->toBeNull();
+});

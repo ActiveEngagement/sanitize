@@ -12,57 +12,36 @@ class Sanitize
 {
     use Macroable;
 
-    /**
-     * Sanitize HTTP request inputs.
-     *
-     * @param \Illuminate\Http\Request $request
-     * @return \Illuminate\Http\Request
-     */
     public function request(Request $request): Request
     {
+        /** @var array<string, mixed> $input */
+        $input = $request->input();
+
         return $request->merge(
-            collect($request->input())->mapWithKeys(
-                fn (mixed $value, string $key) => [
-                    $key => match(true) {
-                        method_exists($this, $key) => $this->$key($value),
+            collect($input)->mapWithKeys(
+                fn (mixed $value, string $key): array => [
+                    $key => match (true) {
+                        method_exists($this, $key) => $this->$key(is_string($value) ? $value : null),
                         static::hasMacro($key) => $this->$key($value),
                         default => $value
-                    }
+                    },
                 ]
             )->all()
         );
     }
 
-    /**
-     * Sanitize an email address.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
     public function email(?string $value): ?string
     {
-        return with($value, new Email());
+        return with($value, new Email);
     }
 
-    /**
-     * Sanitize a phone number.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
     public function phone(?string $value): ?string
     {
-        return with($value, new Phone());
+        return with($value, new Phone);
     }
 
-    /**
-     * Sanitize a zip code.
-     *
-     * @param string|null $value
-     * @return string|null
-     */
     public function zip(?string $value): ?string
     {
-        return with($value, new Zip());
+        return with($value, new Zip);
     }
 }

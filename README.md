@@ -1,40 +1,34 @@
 # Sanitize
 
-A collection of classes used to sanitize common things like email, phone, and zip codes.
+A collection of classes used to sanitize common inputs like email addresses, phone numbers, and zip codes.
 
-### Installation
-
-    composer require actengage/sanitize
-
-### Publish the Config
-
-You may optionally publish the config file.
+## Installation
 
 ```bash
-php artisan vendor:publish --tag=sanitize-config
+composer require actengage/sanitize
 ```
 
-## Basic Example
+## Basic Usage
 
 ```php
 use Actengage\Sanitize\Facades\Sanitize;
 
-Sanitize::email(' JOHN.doe @gmail '); // johndoe@gmail.com
-Sanitize::phone('(888) 555-1234'); // 8885551234
+Sanitize::email(' JOHN.doe @gmail.com '); // johndoe@gmail.com
+Sanitize::phone('(888) 123-1234'); // 8881231234
 Sanitize::zip('12345'); // 12345
 ```
 
 ## Attribute Casts
 
-You can easily cast Eloquent attribute as sanitized values.
+You can cast Eloquent attributes as sanitized values.
 
 ```php
-
 use Actengage\Sanitize\Casts\Email;
 use Actengage\Sanitize\Casts\Phone;
 use Actengage\Sanitize\Casts\Zip;
 
-class User extends Model {
+class User extends Model
+{
     protected $guarded = [];
 
     protected $casts = [
@@ -45,63 +39,69 @@ class User extends Model {
 }
 
 $user = User::create([
-    'email' => 'john.doe@gmail.com',
-    'phone' => '1-800-555-1234',
+    'email' => ' john.doe@gmail.com ',
+    'phone' => '1-800-567-1234',
     'zip' => '1234',
-])
+]);
 
-dd($user->email); // johndoe@gmail.com
-dd($user->phone); // 8005001234
-dd($user->zip); // 01234
+$user->email; // johndoe@gmail.com
+$user->phone; // 8005671234
+$user->zip;   // 01234
 ```
 
-## Default Sanitizers
+## Validation Rules
 
-You may add to the default sanitizers in the `config/sanitize.php`.
+Validation rules are included for each sanitizer.
 
 ```php
-<?php
+use Actengage\Sanitize\Rules\Email;
+use Actengage\Sanitize\Rules\Phone;
+use Actengage\Sanitize\Rules\Zip;
 
-use Actengage\Sanitize\Sanitizers\Email;
-use Actengage\Sanitize\Sanitizers\Phone;
-use Actengage\Sanitize\Sanitizers\Zip;
-
-return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Sanitizers
-    |--------------------------------------------------------------------------
-    |
-    | This value is an array of invokable classes that implement the Sanitizer
-    | interface. These are the default macros associated with the Sanitizer
-    | instance.
-    |
-    | use Actengage\Sanitize\Facades\Sanitize;
-    |
-    | Sanitize::email('test @test.com'); // test@test.com
-    | Sanitize::phone('(888) 555-1234'); // 8885551234
-    | Sanitize::zip('12345-1234'); // 123451234
-    |
-    */
-
-    'sanitizers' => [
-        'email' => Email::class,
-        'phone' => Phone::class,
-        'zip' => Zip::class,
-    ]
-];
+$request->validate([
+    'email' => ['required', new Email],
+    'phone' => ['required', new Phone],
+    'zip' => ['required', new Zip],
+]);
 ```
 
-## Sanitizer Macros
+## Middleware
 
-You may also add additional sanitizer functions using the macro.
+The `SanitizeInputs` middleware automatically sanitizes matching request fields.
 
 ```php
+use Actengage\Sanitize\Http\Middleware\SanitizeInputs;
 
-Sanitize::macro('test', function($value) {
-    return round($value) * 100;
+Route::middleware(SanitizeInputs::class)->group(function () {
+    // Request inputs for email, phone, and zip are sanitized automatically
+});
+```
+
+## Custom Sanitizer Macros
+
+You can add additional sanitizer functions using macros.
+
+```php
+use Actengage\Sanitize\Facades\Sanitize;
+
+Sanitize::macro('number', function (?string $value) {
+    return is_numeric($value) ? $value : null;
 });
 
-Sanitize::test(100.1234); // 10000
+Sanitize::number('123'); // "123"
+Sanitize::number('abc'); // null
 ```
+
+## Publishing a New Release
+
+This package uses [changesets](https://github.com/changesets/changesets) for automated versioning and releases.
+
+1. Create a branch and make your changes
+2. Add a changeset describing the change:
+   ```
+   pnpm changeset
+   ```
+   Select the bump level (patch, minor, or major) and write a summary. See the [changeset skill](.claude/skills/changeset.md) for semver rules specific to this package.
+3. Open a PR — CI runs Pint, PHPStan, Rector, and Pest
+4. Merge the PR — the release workflow creates a "Version Packages" PR that bumps the version in `package.json` and updates `CHANGELOG.md`
+5. Review and merge the "Version Packages" PR — a git tag and GitHub Release are created automatically

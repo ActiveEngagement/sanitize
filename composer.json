@@ -10,16 +10,24 @@
         }
     ],
     "scripts": {
-        "test": "phpunit"
+        "test": "pest",
+        "lint": "pint",
+        "analyse": "phpstan analyse --memory-limit=2G",
+        "refactor": "rector process"
     },
     "require": {
         "php": "^8.2",
-        "laravel/framework": "^11.0|^12.0"
+        "laravel/framework": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
         "orchestra/testbench": "^9.0",
         "phpunit/phpunit": "^10.0",
-        "laravel/pint": "^1.8"
+        "laravel/pint": "^1.8",
+        "pestphp/pest": "*",
+        "pestphp/pest-plugin-laravel": "*",
+        "rector/rector": "^2.3",
+        "larastan/larastan": "^3.9",
+        "laravel/boost": "^2.3"
     },
     "autoload": {
         "psr-4": {
@@ -40,6 +48,11 @@
             "aliases": {
                 "Sanitize": "Actengage\\Sanitize\\Facades\\Sanitize"
             }
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
         }
     }
 }

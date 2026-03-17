@@ -6,23 +6,13 @@ use Illuminate\Support\ServiceProvider as BaseServiceProvider;
 
 class ServiceProvider extends BaseServiceProvider
 {
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function register(): void
     {
         //
     }
 
-    /**
-     * Boot any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function boot(): void
     {
-        $this->app->bind('sanitize', fn () => new Sanitize());
+        $this->app->bind('sanitize', fn (): Sanitize => new Sanitize);
     }
 }
